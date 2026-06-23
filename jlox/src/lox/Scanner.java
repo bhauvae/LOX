@@ -122,7 +122,6 @@ class Scanner {
         addToken(match('=') ? GREATER_EQUAL : GREATER);
         break;
 
-      // TODO: add support for C style //* ... *// block comments
       case '/':
         if (match('/')) {
           // a comment goes until the end of the line
@@ -130,8 +129,26 @@ class Scanner {
           // file and consume them, without actually creating any tokens
           while (peek() != '\n' && !isAtEnd())
             advance();
-          // if not a comment add the SLASH token
-        } else {
+        }
+
+        // Comment Block
+        else if (match('*')) {
+          while (!isAtEnd()) {
+            if (peek() == '\n')
+              line++;
+            if (peek() != '*' && peekNext() != '/') {
+              advance(); // consume *
+              advance(); // consume /
+              break;
+            }
+            advance(); // consume the current character
+          }
+          if (isAtEnd())
+            Lox.error(line, "Unterminated block comment");
+        }
+
+        // if not a comment add the SLASH token
+        else {
           addToken(SLASH);
         }
         break;
