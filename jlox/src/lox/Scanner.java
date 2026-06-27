@@ -107,6 +107,12 @@ class Scanner {
       case '*':
         addToken(STAR);
         break;
+      case '?':
+        addToken(QUESTION);
+        break;
+      case ':':
+        addToken(COLON);
+        break;
 
       // for 2 character tokens match the next character to produce the correct token
       case '!':

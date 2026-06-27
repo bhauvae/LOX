@@ -9,6 +9,7 @@ Charset: import character encodings
 Files: utility method for working with files
 Paths: utility methods for working with Paths
 */
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -18,10 +19,20 @@ import java.nio.file.Paths;
 import java.util.List;
 
 public class Lox {
+
+  private static final Interpreter interpreter = new Interpreter();
+
   // global flag to remember if an error has occurred in the pipeline and not
   // performs steps after scanning
   static boolean hadError = false;
+  static boolean hadRuntimeError = false;
 
+  // The method signature includes throws IOException, which is a Java-specific
+  // concept for "checked exceptions". Unlike Python or C, Java requires you to
+  // explicitly declare if a method might trigger certain errors (like a missing
+  // output directory) so the compiler can force the caller to handle them. If the
+  // error occurs, it is handed off to the Java Virtual Machine to abort the
+  // process since it is not wrapped in a try-catch block.
   public static void main(String args[]) throws IOException {
     // run jlox from terminal, if the argument len is greater then 1, wrong usage
     // if arg length is 1, ie run the file provided
@@ -48,6 +59,9 @@ public class Lox {
     // Indiacte an error in the exit code
     if (hadError)
       System.exit(65);
+
+    if (hadRuntimeError)
+      System.exit(70);
   }
 
   private static void runPrompt() throws IOException {
@@ -66,21 +80,28 @@ public class Lox {
       // Indiacte an error in the exit code
       if (hadError)
         System.exit(65);
-
     }
-
   }
 
-  // recieve the source file sor line, then generate a list of tokens, from the
+  // recieve the source file or line, then generate a list of tokens, from the
   // class Token
   private static void run(String source) {
     Scanner scanner = new Scanner(source);
     List<Token> tokens = scanner.scanTokens();
+    Parser parser = new Parser(tokens);
+    Expr expression = parser.parse();
 
-    // just printing them out for now
-    for (Token token : tokens) {
-      System.out.println(token);
-    }
+    // Stop if there was a syntax error
+    if (hadError)
+      return;
+
+    // the expression is a AST: ultimately builds a tree of Expr nodes (Expr.Binary,
+    // Expr.Unary, Expr.Literal, Expr.Grouping) and returns the root Expr.
+    // ie: “Expr objects nested within Expr objects”.
+    // The tree shape encodes precedence and associativity.
+    // to visualise, see how the AST printer prints the output
+
+    interpreter.interpret(expression);
   }
 
   static void error(int line, String message) {
@@ -91,5 +112,18 @@ public class Lox {
     System.err.println("[line " + line + "] Error" + where + ": " + message);
     hadError = true;
 
+  }
+
+  static void error(Token token, String message) {
+    if (token.type == TokenType.EOF) {
+      report(token.line, " at end", message);
+    } else {
+      report(token.line, " at '" + token.lexeme + "'", message);
+    }
+  }
+
+  static void runtimeError(RuntimeError error) {
+    System.err.println(error.getMessage() + "\n[line " + error.token.line + "]");
+    hadRuntimeError = true;
   }
 }

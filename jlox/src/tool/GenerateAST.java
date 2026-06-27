@@ -5,7 +5,7 @@ import java.io.PrintWriter;
 import java.util.Arrays;
 import java.util.List;
 
-// class to metaprogram the generation of the various
+// class to metaprogram the generation of the various boilerplate AST classes for lox
 public class GenerateAST {
 
   public static void main(String[] args) throws IOException {
@@ -13,12 +13,15 @@ public class GenerateAST {
       System.err.println("Usage: generate_ast <output directory>");
       System.exit(64);
     }
-    String outpytDir = args[0];
+    String outputDir = args[0];
 
-    List<String> types = Arrays.asList("Binary : Expr left, Token operator, Expr right",
+    // The main method defines the grammatical rules for Lox expressions as strings,
+    // such as "Binary" and "Unary", and passes them to the defineAst function.
+    List<String> types = Arrays.asList("Ternary: Expr condition, Expr thenExpr, Expr elseExpr",
+        "Binary : Expr left, Token operator, Expr right",
         "Grouping: Expr expression", "Literal: Object value", "Unary : Token operator, Expr right");
 
-    defineAst(outpytDir, "Expr", types);
+    defineAst(outputDir, "Expr", types);
   }
 
   private static void defineAst(String outputDir, String baseName, List<String> types) throws IOException {
@@ -85,6 +88,10 @@ public class GenerateAST {
     writer.println();
   }
 
+  // generates a Java interface, establishing a contract of methods that any AST
+  // visitor must implement. The code relies heavily on <R>, which is a Java
+  // Generic that functions similarly to a C++ template, allowing the accept and
+  // visit methods to return any data type dynamically
   private static void defineVisitor(PrintWriter writer, String baseName, List<String> types) {
     writer.println("  interface Visitor<R> {");
 

@@ -6,6 +6,11 @@ public class RPNPrinter implements Expr.Visitor<String> {
   }
 
   @Override
+  public String visitTernaryExpr(Expr.Ternary expr) {
+    return reversePolishNotation("?:", expr.condition, expr.thenExpr, expr.elseExpr);
+  }
+
+  @Override
   public String visitBinaryExpr(Expr.Binary expr) {
     return reversePolishNotation(expr.operator.lexeme, expr.left, expr.right);
   }
