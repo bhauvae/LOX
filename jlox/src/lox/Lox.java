@@ -26,6 +26,7 @@ public class Lox {
   // performs steps after scanning
   static boolean hadError = false;
   static boolean hadRuntimeError = false;
+  static boolean REPLMode = false;
 
   // The method signature includes throws IOException, which is a Java-specific
   // concept for "checked exceptions". Unlike Python or C, Java requires you to
@@ -76,7 +77,15 @@ public class Lox {
       String line = reader.readLine();
       if (line == null)
         break;
-      run(line);
+
+      Scanner scanner = new Scanner(line);
+      List<Token> tokens = scanner.scanTokens();
+      Parser parser = new Parser(tokens);
+      List<Stmt> statements = parser.parse();
+      for (Stmt statement : statements) {
+        interpreter.executeRepl(statement);
+      }
+
       // Indiacte an error in the exit code
       if (hadError)
         System.exit(65);
@@ -89,7 +98,7 @@ public class Lox {
     Scanner scanner = new Scanner(source);
     List<Token> tokens = scanner.scanTokens();
     Parser parser = new Parser(tokens);
-    Expr expression = parser.parse();
+    List<Stmt> statements = parser.parse();
 
     // Stop if there was a syntax error
     if (hadError)
@@ -101,7 +110,8 @@ public class Lox {
     // The tree shape encodes precedence and associativity.
     // to visualise, see how the AST printer prints the output
 
-    interpreter.interpret(expression);
+    interpreter.interpret(statements);
+
   }
 
   static void error(int line, String message) {

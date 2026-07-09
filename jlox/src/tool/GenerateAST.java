@@ -17,11 +17,21 @@ public class GenerateAST {
 
     // The main method defines the grammatical rules for Lox expressions as strings,
     // such as "Binary" and "Unary", and passes them to the defineAst function.
-    List<String> types = Arrays.asList("Ternary: Expr condition, Expr thenExpr, Expr elseExpr",
-        "Binary : Expr left, Token operator, Expr right",
-        "Grouping: Expr expression", "Literal: Object value", "Unary : Token operator, Expr right");
+    List<String> types = Arrays.asList("Assign : Token name, Expr value",
+        "Ternary: Expr condition, Expr thenExpr, Expr elseExpr",
+        "Binary : Expr left, Token operator, Expr right", "Call : Expr callee, Token paren, List<Expr> arguments",
+        "Grouping: Expr expression", "Literal: Object value", "Logical : Expr left, Token operator, Expr right",
+        "Unary : Token operator, Expr right",
+        "Variable : Token name", "Function: List<Token> params, List<Stmt> body");
 
     defineAst(outputDir, "Expr", types);
+
+    defineAst(outputDir, "Stmt",
+        Arrays.asList("Block : List<Stmt> statements", "Expression : Expr expression",
+            "Function: Token name, List<Token> params, List<Stmt> body",
+            "If : Expr condition, Stmt thenBranch, Stmt elseBranch", "Print : Expr expression",
+            "Return : Token keyword, Expr value", "Break : Token keyword",
+            "Var : Token name, Expr initializer", "While : Expr condition, Stmt body"));
   }
 
   private static void defineAst(String outputDir, String baseName, List<String> types) throws IOException {
